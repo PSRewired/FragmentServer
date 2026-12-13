@@ -15,6 +15,25 @@ When fragment sends data to the server, the message payload is presented in the 
 - **PacketType**: A unsigned 16 bit integer that represents the type of message being received (Ping, Data, etc)
 - **Data**: An arbitrary array of bytes with the length of (MessageSize - 2) that is encrypted using the [Blowfish](https://en.wikipedia.org/wiki/Blowfish_(cipher)) cipher
 
+### Packet Types
+
+| Type | Description |
+|------|-------------|
+| 0x02 | Ping |
+| 0x30 | Data |
+| 0x34 | Key exchange request |
+| 0x35 | Key exchange response |
+| 0x36 | Key exchange acknowledgement |
+
+## Data Messages
+Once decrypted, `Data` messages contain a unsigned 16 bit OpCode followed by its payload. See [OpCodes](opcodes.md) for the full list.
+
+The following are handled by the connection itself:
+
+- **0x31**: Changes the encryption key. Can be sent at any time after the initial key exchange
+- **0x40**: Ping from the server, containing a unsigned 16 bit integer
+- **0x41**: Response to `0x40`. The game sends back the same value
+
 ## Marshalling
 At the time of writing, various packets use different forms of marshalling. However, 2 primary patterns are used in their packet design:
 
