@@ -37,8 +37,24 @@ public class ChatLobbyEnterRoomRequest : BaseRequest
         ChatLobbyType chatType = (ChatLobbyType)BinaryPrimitives.ReadUInt16BigEndian(request.Data.Span[2..4]);
         string roomPassword = request.Data.Span[4..].ToShiftJisString();
 
-        _chatLobbyStore.RemoveSession(session);
+        if (chatType == ChatLobbyType.ProtectedChatroom)
+        {
+            chatType = ChatLobbyType.Chatroom;
+        }
+
         var chatLobby = GetOrCreateLobby(chatLobbyId, chatType);
+
+        if (chatType == ChatLobbyType.Chatroom && roomPassword != chatLobby.Password)
+        {
+            return SingleMessage(new ChatLobbyEnterRoomFailedResponse(OpCodes.DataLobbyEnterRoomWrongPassword).Build());
+        }
+
+        if (chatLobby.IsCharacterKicked(session.CharacterId))
+        {
+            return SingleMessage(new ChatLobbyEnterRoomFailedResponse(OpCodes.DataLobbyEnterRoomPenaltyTime).Build());
+        }
+
+        _chatLobbyStore.RemoveSession(session);
 
         // Send the current client count
         var responses = new List<FragmentMessage>
@@ -47,15 +63,6 @@ public class ChatLobbyEnterRoomRequest : BaseRequest
                 .SetClientCount(chatLobby.PlayerCount)
                 .Build()
         };
-
-        if (chatType == ChatLobbyType.Chatroom && roomPassword != chatLobby.Password)
-        {
-            //TODO: Fix this to return an error response instead of disconnecting the player
-            //throw new AuthenticationException(
-                //$"Invalid password specified by {session.CharacterInfo!.CharacterName} while entering room {chatLobby.LobbyName}");
-            return ValueTask.FromResult<ICollection<FragmentMessage>>(responses);
-        }
-
 
         foreach (var player in chatLobby.GetPlayers())
         {
@@ -67,6 +74,12 @@ public class ChatLobbyEnterRoomRequest : BaseRequest
 
         var myPlayer = new ChatLobbyPlayer(session);
         chatLobby.AddPlayer(myPlayer);
+
+        // The game clears its master status when entering a room, so this must be sent last
+        if (chatLobby.Master == myPlayer)
+        {
+            responses.Add(new LobbyRoomMasterResponse().Build());
+        }
 
         _logger.LogWarning("Player {PlayerName} has entered {LobbyType} lobby {LobbyName} at player slot {PlayerIndex}",
             myPlayer.PlayerName, chatType, chatLobby.LobbyName, myPlayer.PlayerIndex);

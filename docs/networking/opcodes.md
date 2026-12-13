@@ -330,6 +330,17 @@ implemented by this server. OpCodes that are only used by the Area Server are no
 | 0x7621 | `0x7604` | Too many members |
 | 0x7622 | `0x7604` | Already in the guild |
 
+### Enter Room Failure Reasons
+| Value | Used By | Description |
+|-------|---------|-------------|
+| 0x740F | `0x740E` | Wrong password |
+| 0x7410 | `0x740B`, `0x740E` | Room is over capacity |
+| 0x7411 | `0x740B`, `0x740E` | Room does not exist |
+| 0x741B | `0x741A` | Guild was disbanded |
+| 0x741C | `0x741A` | Room does not exist |
+| 0x7820 | `0x740B`, `0x740E` | Player was kicked and is still in penalty time |
+| 0x7890 | `0x740B`, `0x740E` | Room is not configured |
+
 ### Other Failure Reasons
 The game checks for these values, but their meaning is not known.
 
@@ -337,8 +348,5 @@ The game checks for these values, but their meaning is not known.
 |--------|--------|
 | 0x7002 | `0x8000`, `0x8001` |
 | 0x7425 | `0x7892`, `0x7893`, `0x7894` |
-| 0x740B | `0x7410`, `0x7411`, `0x7820`, `0x7890` |
-| 0x740E | `0x740F`, `0x7410`, `0x7411`, `0x7820`, `0x7890` |
-| 0x741A | `0x741B`, `0x741C` |
 | 0x7811 | `0x788A`, `0x788B`, `0x7891` |
 | 0x78AD | `0x78B3`, `0x78B4` |
