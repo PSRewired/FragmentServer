@@ -26,7 +26,14 @@ When fragment sends data to the server, the message payload is presented in the 
 | 0x36 | Key exchange acknowledgement |
 
 ## Data Messages
-Once decrypted, `Data` messages contain a unsigned 16 bit OpCode followed by its payload. See [OpCodes](opcodes.md) for the full list.
+Once decrypted, `Data` messages are presented in the following format:
+
+`[Checksum][SequenceNumber][Length][OpCode][Payload]`
+
+- **Checksum**: A unsigned 16 bit integer calculated from the rest of the message
+- **SequenceNumber**: A unsigned 32 bit integer that increases with each message
+- **Length**: A unsigned 16 bit integer that represents the size of the payload plus the `OpCode` length
+- **OpCode**: A unsigned 16 bit integer that represents the type of payload. See [OpCodes](opcodes.md) for the full list
 
 The following are handled by the connection itself:
 
@@ -43,3 +50,5 @@ At the time of writing, various packets use different forms of marshalling. Howe
 #### Additional Notes
 - On initial connection, the encryption keys are a static value of `hackOnline`. A key exchange is then performed, however
 the new keys are **not** used until after the exchange acknowledgement.
+- Multiple messages can arrive in a single read, including the acknowledgement and the first message that uses the new keys.
+Each message must be handled before the next one is decrypted.

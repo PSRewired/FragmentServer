@@ -78,16 +78,18 @@ public class FragmentPacketPipeline<TSession> : IDisposable where TSession : ISc
 
                     _inBuf[bytesRead..].CopyTo(_inBuf);
                 }
+
+                // Messages must be handled before decoding the next one, since key exchanges change how it is decrypted
+                for (var i = 0; i < _decodedObjects.Count; i++)
+                {
+                    var request = _decodedObjects[i];
+                    var resp = await _fragmentPacketHandler.CreateResponse(session, request);
+
+                    _responseObjects.AddRange(resp);
+                }
+
+                _decodedObjects.Clear();
             } while (bytesRead > 0 && _inBufLength > 0);
-
-            // Run response handler for each decoded message
-            for (var i = 0; i < _decodedObjects.Count; i++)
-            {
-                var request = _decodedObjects[i];
-                var resp = await _fragmentPacketHandler.CreateResponse(session, request);
-
-                _responseObjects.AddRange(resp);
-            }
 
             return Encode(_responseObjects, cancellationToken);
         }
