@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -42,6 +43,12 @@ public class ChatLobbyModel
 
     public ChatLobbyModel? ParentChatLobby { get; init; }
 
+    /// <summary>
+    /// The player that is able to kick others from this lobby. Only applies to <see cref="ChatLobbyType.Chatroom" />
+    /// </summary>
+    public ChatLobbyPlayer? Master { get; private set; }
+
+    private readonly ConcurrentDictionary<int, DateTime> _kickedCharacters = new();
     private readonly ChatLobbyPlayer?[] _chatLobbyPlayers;
     private static ILogger Log => Serilog.Log.ForContext<ChatLobbyModel>();
     private readonly Semaphore _playerIdxLock = new(1, 1);
@@ -84,6 +91,12 @@ public class ChatLobbyModel
             player.ChatLobby = this;
 
             _chatLobbyPlayers[idx] = player;
+
+            if (LobbyType == ChatLobbyType.Chatroom)
+            {
+                Master ??= player;
+            }
+
             return idx;
         }
         finally
@@ -137,12 +150,38 @@ public class ChatLobbyModel
                 NotifyAllExcept(null,
                     new ClientLeftChatLobbyResponse(chatPlayer.PlayerIndex).Build());
             }
+
+            if (Master?.PlayerCharacterId == player.PlayerCharacterId)
+            {
+                Master = GetPlayers().MinBy(p => p.JoinedAt);
+                Master?.Send([new LobbyRoomMasterResponse().Build()]);
+            }
         }
         finally
         {
             Log.Information("Removed player {PlayerName} at index {PlayerIndex} from chat lobby {LobbyName}({LobbyId})", player.PlayerName, player.PlayerIndex, LobbyName, LobbyId);
             _playerIdxLock.Release();
         }
+    }
+
+    /// <summary>
+    /// Prevents a character from entering this lobby until the given duration has passed
+    /// </summary>
+    /// <param name="characterId"></param>
+    /// <param name="duration"></param>
+    public void KickCharacter(int characterId, TimeSpan duration)
+    {
+        _kickedCharacters[characterId] = DateTime.UtcNow.Add(duration);
+    }
+
+    /// <summary>
+    /// Determines if a character is still serving a penalty for being kicked from this lobby
+    /// </summary>
+    /// <param name="characterId"></param>
+    /// <returns></returns>
+    public bool IsCharacterKicked(int characterId)
+    {
+        return _kickedCharacters.TryGetValue(characterId, out var expiresAt) && expiresAt > DateTime.UtcNow;
     }
 
     /// <summary>

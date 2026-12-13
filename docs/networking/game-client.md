@@ -47,6 +47,7 @@ The game also accepts `0x7001` as a direct response to `0x78AB`, which is what t
 1. The game sends `0x7006` with the room ID and [room type](opcodes.md#room-types)
 2. The server responds with `0x7007` and the number of members
 3. The server sends `0x7009` for each member
+4. If the player is the first to enter a chat room, the server sends `0x781F` to make them the room master. This must be sent last
 
 ## Guild Invites
 1. The inviter sends `0x7603`
@@ -60,8 +61,6 @@ The game also accepts `0x7001` as a direct response to `0x78AB`, which is what t
 ## Not Implemented
 Features supported by the game that this server does not handle:
 
-- Kicking players from a room (`0x7822`, `0x7827`)
-- Room master notifications (`0x781F`)
 - Updating the area server list while it is open (`0x7847`, `0x7863`)
 - Withdrawing guild GP (`0x770E`)
 - Ranking details for guilds and area servers (`0x783B`, `0x783E`)

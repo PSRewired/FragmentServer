@@ -49,6 +49,9 @@ public enum OpCodes : ushort
 
     DataLobbyEnterRoomRequest = 0x7006,
     DataLobbyEnterRoomSuccess = 0x7007,
+    DataLobbyEnterRoomFailed = 0x740E,
+    DataLobbyEnterRoomWrongPassword = 0x740F,
+    DataLobbyEnterRoomPenaltyTime = 0x7820,
 
     DataLobbyStatusUpdate = 0x7009,
 
@@ -83,6 +86,13 @@ public enum OpCodes : ushort
 
     DataLobbyExitRoom = 0x7444,
     DataLobbyExitRoomOk = 0x7445,
+
+    DataLobbyRoomMaster = 0x781F,
+
+    DataLobbyKickPlayer = 0x7822,
+    DataLobbyKickPlayerOk = 0x7823,
+    DataLobbyKickPlayerFailed = 0x7824,
+    DataLobbyPlayerKicked = 0x7827,
 
     DataPlayerAccountInfoSuccess = 0x742A,
     DataRegisterCharRequest = 0x742B,
