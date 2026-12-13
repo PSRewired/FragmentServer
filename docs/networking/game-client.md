@@ -27,6 +27,42 @@ is loaded at `0x78CB80`
 - Requests time out after 1800 ticks. Receiving a message that belongs to the request restarts the timer
 - Message length is not validated. If a payload is too short, the missing fields will contain garbage
 
+## Error Codes
+Errors are displayed as `Category * 1000 + Detail`. For the categories below, the detail is the ID of the request that failed.
+
+| Category | Description |
+|----------|-------------|
+| 6 | The server did not respond to a request in time |
+| 7 | The server responded, but the request failed |
+
+Ex: `6001` means that the server never responded to the logon request (`0x78AB`).
+
+| ID | Request |
+|----|---------|
+| 1 | Logon |
+| 3 | Disk authorization |
+| 4 | Save ID |
+| 5 | Register character |
+| 6 | Select character |
+| 7 | Unregister character |
+| 8 | Return to desktop |
+| 9 | Exit room |
+| 36 | Chat room list |
+| 37 | Create chat room |
+| 38 | Kick player from room |
+| 39 | Favorite server lookup |
+| 40 | Open server browser |
+| 41 | Close server browser |
+| 43 | Menus and lists with categories |
+| 44 | Enter room |
+| 53 - 56 | Mail |
+| 57 - 58 | News |
+| 59 - 63 | BBS |
+| 64 - 67 | Rankings |
+| 69 | DataCom |
+
+IDs 10 - 35 are used by guilds.
+
 ## Lists
 Most menus share the same flow. The game uses the count to know when the list is complete, so it must match the
 number of entries that are sent.

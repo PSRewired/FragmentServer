@@ -68,7 +68,10 @@ public class FragmentFrameDecoder : IPacketDecoder
 
         var ok = _cryptoHandler.TryDecrypt(messageContent.ToArray(), out var decrypted);
 
-        _logger.LogTrace("[CRYPTO] Decrypt Result: {Result}", ok ? "OK" : "FAIL");
+        if (!ok)
+        {
+            _logger.LogWarning("[CRYPTO] Checksum mismatch while decrypting a {MessageType} message", messageType);
+        }
 
         var dataPacketType = OpCodes.None;
 
