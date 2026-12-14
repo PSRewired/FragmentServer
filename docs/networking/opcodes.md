@@ -220,15 +220,15 @@ implemented by this server. OpCodes that are only used by the Area Server are no
 | 0x7803 | Game | Mail list | `u32 accountId, s32, s32` |
 | 0x7804 | Server | Mail count | `u32 count` |
 | 0x7805 | Server | Mail list failed |  |
-| 0x788A | Server | Mail entry | `u32 mailId, s32 recipientId, u64 timestamp, u8, u32 senderId, char sender[18], u32, char recipient[18], char subject[128]` |
-| 0x7806 | Game | Mail content | `u32, u32` |
+| 0x788A | Server | Mail entry | `u32 mailId, s32 replyToId, u64 timestamp, u8, u32 senderId, char sender[18], u32 recipientId, char recipient[18], char subject[128]` |
+| 0x7806 | Game | Mail content | `u32 accountId, u32 mailId` |
 | 0x7807 | Server | Mail content success | `u32, s16, char content[1202], char avatar[130]` |
 | 0x7808 | Server | Mail content failed |  |
-| 0x7800 | Game | Send mail | `s32, u32, char recipient[18], u32, char sender[18], char subject[128], char content[1202], char avatar[130]` |
-| 0x7801 | Server | Send success | `u32` |
+| 0x7800 | Game | Send mail | `s32 replyToId, u32 recipientId, char recipient[18], u32 senderId, char sender[18], char subject[128], char content[1202], char avatar[130]` |
+| 0x7801 | Server | Send success | `u32 mailId` |
 | 0x7802 | Server | Send failed |  |
-| 0x7809 | Game | Send guild mail | `u16, u32, char[18], char subject[128], char content[1202], char avatar[130]` |
-| 0x780A | Server | Send guild mail success | `u32` |
+| 0x7809 | Game | Send guild mail | `u16 guildId, u32 senderId, char sender[18], char subject[128], char content[1202], char avatar[130]` |
+| 0x780A | Server | Send guild mail success | `u32 mailId` |
 | 0x780B | Server | Send guild mail failed |  |
 
 ## BBS

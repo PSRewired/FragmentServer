@@ -37,6 +37,7 @@ public class GetMailListRequest : BaseRequest
         {
             responses.Add(new MailEntryResponse()
                 .SetMailId((uint)mailPiece.Id)
+                .SetReplyToId(mailPiece.ReplyToId)
                 .SetSubject(mailPiece.Subject)
                 .SetSenderName(mailPiece.SenderName)
                 .SetSenderAccountId((uint)(mailPiece.SenderId ?? 0))

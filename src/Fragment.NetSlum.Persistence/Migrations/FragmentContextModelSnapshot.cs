@@ -17,7 +17,7 @@ namespace Fragment.NetSlum.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.16")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 64);
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
@@ -923,6 +923,10 @@ namespace Fragment.NetSlum.Persistence.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("varchar(32)")
                         .HasColumnName("recipient_name");
+
+                    b.Property<int?>("ReplyToId")
+                        .HasColumnType("int")
+                        .HasColumnName("reply_to_id");
 
                     b.Property<int?>("SenderId")
                         .HasColumnType("int")

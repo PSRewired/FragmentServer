@@ -27,6 +27,7 @@ namespace Fragment.NetSlum.Networking.Packets.Request.Mail
 
         public override ValueTask<ICollection<FragmentMessage>> GetResponse(FragmentTcpSession session, FragmentMessage request)
         {
+            var replyToId = BinaryPrimitives.ReadInt32BigEndian(request.Data[..4].Span);
             var receiverAccountId = BinaryPrimitives.ReadUInt32BigEndian(request.Data[4..8].Span);
             var receiverName = request.Data.Span[8..24].ToShiftJisString();
             var senderAccountId = BinaryPrimitives.ReadUInt32BigEndian(request.Data[26..30].Span);
@@ -47,12 +48,13 @@ namespace Fragment.NetSlum.Networking.Packets.Request.Mail
             var mail = new Persistence.Entities.Mail()
             {
                 AvatarId = face,
+                ReplyToId = replyToId > 0 ? replyToId : null,
                 Recipient = recipient,
                 RecipientName =receiverName,
                 Sender = sender,
                 SenderName =senderName,
                 CreatedAt = DateTime.UtcNow,
-                Delivered = true,
+                Delivered = false,
                 Subject = subject,
                 Read = false,
                 UpdatedAt = DateTime.UtcNow,
@@ -67,7 +69,7 @@ namespace Fragment.NetSlum.Networking.Packets.Request.Mail
             _database.Add(mail);
             _database.Add(mailContent);
             _database.SaveChanges();
-            return SingleMessage(new SendMailResponse().SetStatusCode(OpCodes.DataMailSendOk).Build());
+            return SingleMessage(new SendMailResponse().SetStatusCode(OpCodes.DataMailSendOk).SetMailId((uint)mail.Id).Build());
         }
     }
 }

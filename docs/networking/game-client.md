@@ -87,6 +87,13 @@ The game also accepts `0x7001` as a direct response to `0x78AB`, which is what t
 The save ID is the same one that is sent when registering the character (`0x742B`). If a new character is created in the same slot
 before logging in, the stored ID is lost and the server is never notified.
 
+## Mail
+- Sender and recipient IDs are account IDs, so the mailbox is shared by every character in the save
+- The game keeps its own copy of sent mail, using the mail ID from `0x7801` or `0x780A`
+- `replyToId` is the ID of the mail being replied to, or -1 if it is not a reply
+- The avatar is sent as text using the format `#VER = 0 #FACE=<id>`. The sender's face is not displayed if it is empty
+- Received guild mail is no different from regular mail. The server sends a copy to each member
+
 ## News Articles
 - An article is unread if `updatedAt` is newer than the date stored in the player's save. Opening an article stores its `updatedAt` + 1
 - Only the newest date is saved, so using the actual date would mark every older article as read. Instead, the server tracks which
@@ -126,7 +133,7 @@ Responses from this server that do not match what the game reads:
 | 0x760A | Invite failed | Sent for all invite responses |
 | 0x761F, 0x7620 | Sent to the invitee | Not sent |
 | 0x772D | Ends with 3 `u32` values | Not sent |
-| 0x7801, 0x780A, 0x7810, 0x7813 | `u32` | Sends 2 bytes |
+| 0x7810, 0x7813 | `u32` | Sends 2 bytes |
 | 0x7839 | `u16` before the guild status | Not sent |
 | 0x7859 | Only reads the first entry, which must be the requested server | Sends every area server |
 | 0x785A | Sent when the server is not found | Sends an empty `0x7859` |

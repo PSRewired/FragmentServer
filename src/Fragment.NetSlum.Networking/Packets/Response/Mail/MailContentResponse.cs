@@ -1,4 +1,3 @@
-using System;
 using Fragment.NetSlum.Core.Buffers;
 using Fragment.NetSlum.Core.Extensions;
 using Fragment.NetSlum.Networking.Constants;
@@ -36,15 +35,12 @@ public class MailContentResponse : BaseResponse
                                       sizeof(uint)
         );
 
-        var foo = new Span<byte>(new byte[130]);
-        foo[2] = 0x20;
-
         writer.Write((byte)5);
         writer.Skip(3);
         writer.Write((ushort)0);
         writer.Write(contentBytes);
         writer.Write((ushort)0);
-        writer.Write(foo);
+        writer.Write(avatarBytes);
 
         return new FragmentMessage
         {
