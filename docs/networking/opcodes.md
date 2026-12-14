@@ -42,7 +42,7 @@ implemented by this server. OpCodes that are only used by the Area Server are no
 | 0x742D | Server | Register needs confirmation, the game responds with `0x742E` |  |
 | 0x742E | Game | Register confirmation |  |
 | 0x742F | Server | Register confirmed, same as `0x742C` | `u8 guildStatus, u16 guildId` |
-| 0x7432 | Game | Unregister character | `u8 slot, cstr` |
+| 0x7432 | Game | Unregister character | `u8 slot, cstr saveId` |
 | 0x7433 | Server | Unregister success |  |
 | 0x7434 | Server | Unregister failed |  |
 | 0x789F | Game | Select character | `cstr, cstr, u8 slot, cstr` |

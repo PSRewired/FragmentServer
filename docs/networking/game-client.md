@@ -79,6 +79,14 @@ A count of 0 completes the list immediately.
 
 The game also accepts `0x7001` as a direct response to `0x78AB`, which is what this server does.
 
+## Deleting a Character
+1. The player deletes a character. The game stores its save ID in the save data, even if the character was never online
+2. On the next login, the game sends `0x7432` for each deleted character after the account's save ID is accepted
+3. The server responds with `0x7433`, and the game clears the stored ID
+
+The save ID is the same one that is sent when registering the character (`0x742B`). If a new character is created in the same slot
+before logging in, the stored ID is lost and the server is never notified.
+
 ## Entering a Room
 1. The game sends `0x7006` with the room ID and [room type](opcodes.md#room-types)
 2. The server responds with `0x7007` and the number of members
