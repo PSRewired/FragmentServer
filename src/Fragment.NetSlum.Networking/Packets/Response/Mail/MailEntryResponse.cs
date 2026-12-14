@@ -9,6 +9,7 @@ namespace Fragment.NetSlum.Networking.Packets.Response.Mail;
 public class MailEntryResponse : BaseResponse
 {
     private uint _mailId;
+    private int _replyToId = -1;
     private uint _recipientAccountId;
     private string _recipientName = "";
     private uint _senderAccountId;
@@ -19,6 +20,13 @@ public class MailEntryResponse : BaseResponse
     public MailEntryResponse SetMailId(uint id)
     {
         _mailId = id;
+
+        return this;
+    }
+
+    public MailEntryResponse SetReplyToId(int? id)
+    {
+        _replyToId = id ?? -1;
 
         return this;
     }
@@ -80,13 +88,13 @@ public class MailEntryResponse : BaseResponse
                                       );
 
         writer.Write(_mailId);
-        writer.Write(_recipientAccountId);
+        writer.Write(_replyToId);
         writer.Write((uint)0);
         writer.Write((uint)_sentAt.ToEpoch());
         writer.Write((byte)0x07);
         writer.Write(_senderAccountId);
         writer.Write(senderNameBytes);
-        writer.Write((uint)0);
+        writer.Write(_recipientAccountId);
         writer.Write(recipientNameBytes);
         writer.Write(subjectLineBytes);
 

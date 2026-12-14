@@ -15,6 +15,11 @@ public class Mail
     public int? SenderId { get; set; }
     public PlayerAccount? Sender { get; set; }
 
+    /// <summary>
+    /// The ID of the mail that this is a reply to. This is not a foreign key, since players can reply to mail that only exists in their save
+    /// </summary>
+    public int? ReplyToId { get; set; }
+
     [MaxLength(32)]
     public string SenderName { get; set; } = "";
 
