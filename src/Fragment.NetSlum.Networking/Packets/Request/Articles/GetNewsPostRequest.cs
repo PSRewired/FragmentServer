@@ -1,9 +1,9 @@
-using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Fragment.NetSlum.Core.CommandBus;
+using Fragment.NetSlum.Core.Models;
 using Fragment.NetSlum.Networking.Attributes;
 using Fragment.NetSlum.Networking.Commands.News;
 using Fragment.NetSlum.Networking.Constants;
@@ -38,23 +38,15 @@ public class GetNewsPostRequest : BaseRequest
             .AsNoTracking()
             .FirstOrDefault(a => a.Id == articleId);
 
-        if (post?.Image == null)
-        {
-            //return new[] { new GetNewsPostErrorResponse().Build() };
-            return new[]
-            {
-                new NewsPostImageSizeResponse((uint)0, 0).Build(),
-                new NewsPostImageDetailsResponse(Array.Empty<byte>()).Build()
-            };
-        }
-
-        var articleImageInfo = await _commandBus.GetResult(new GetImageInfoQuery(post.Image));
+        // The game always displays an image, so a blank one is sent when the article does not have any
+        var articleImageInfo = post?.Image == null
+            ? ImageInfo.Empty()
+            : await _commandBus.GetResult(new GetImageInfoQuery(post.Image));
 
         return new[]
         {
-            //new NewsPostImageSizeResponse((uint)0, 0).Build(),
-            new NewsPostImageSizeResponse((uint)articleImageInfo.ImageData.Length, articleImageInfo.ChunkCount).Build(),
-            new NewsPostImageDetailsResponse(articleImageInfo.ImageData).Build()
+            new NewsPostImageSizeResponse(articleImageInfo.ImageSize, articleImageInfo.ChunkCount).Build(),
+            new NewsPostImageDetailsResponse(articleImageInfo.ColorData, articleImageInfo.ImageData).Build()
         };
     }
 }

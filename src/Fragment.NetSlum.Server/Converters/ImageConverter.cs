@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using Fragment.NetSlum.Core.Models;
 using ImageMagick;
 using Microsoft.Extensions.Logging;
@@ -8,52 +10,60 @@ public class ImageConverter
 {
     private readonly ILogger<ImageConverter> _logger;
 
-    //private const int ColorMapLength = 768;
     public ImageConverter(ILogger<ImageConverter> logger)
     {
         _logger = logger;
     }
 
+    /// <summary>
+    /// Converts an image to the format used by the game: an uncompressed, color-mapped TGA without its header
+    /// </summary>
+    /// <param name="imageBytes"></param>
+    /// <returns></returns>
     public ImageInfo ConvertTga(byte[] imageBytes)
     {
-        byte[] convertedImage;
-        try
+        using var image = LoadImage(imageBytes);
+
+        image.AutoOrient();
+        image.Resize(new MagickGeometry(ImageInfo.Width, ImageInfo.Height) { IgnoreAspectRatio = true });
+        image.BackgroundColor = MagickColors.Black;
+        image.Alpha(AlphaAction.Remove);
+        image.Quantize(new QuantizeSettings { Colors = ImageInfo.PaletteSize });
+
+        using var pixels = image.GetPixels();
+        var pixelData = pixels.ToByteArray(PixelMapping.BGR)!;
+
+        var imageInfo = ImageInfo.Empty();
+        var palette = new Dictionary<(byte, byte, byte), byte>();
+
+        for (var i = 0; i < imageInfo.ImageData.Length; i++)
         {
-            //MagickNET.SetLogEvents(LogEvents.All);
-            //MagickNET.Log += (s, a) => _logger.LogDebug("{Type}: {Message}", a.EventType, a.Message);
+            var pixel = pixelData.AsSpan(i * 3, 3);
+            var color = (pixel[0], pixel[1], pixel[2]);
 
-            using var image = new MagickImage(imageBytes)
+            if (!palette.TryGetValue(color, out var index))
             {
-                Format = MagickFormat.Tga,
-                ColorType = ColorType.Palette,
-                Depth = 32,
-                Orientation = Orientation.TopLeft,
-                Comment = null,
-                //Quality = 20,
-            };
-            // Ensure the image is always 128x128 otherwise it gets corrupted in-game
-            image.Resize(new MagickGeometry(128, 128) { IgnoreAspectRatio = true });
-
-            _logger.LogInformation("Image Info: {ColorMapSize}", image.ColormapSize);
-
-            // Fragment appears to only support images that have a max colormap size of 768
-            if (image.ColormapSize > 768)
-            {
-                image.ColormapSize = 768;
+                index = (byte)palette.Count;
+                palette[color] = index;
+                pixel.CopyTo(imageInfo.ColorData.Span[(index * 3)..]);
             }
 
-            image.Write("test.tga");
-            convertedImage = image.ToByteArray();
-        }
-        catch (MagickMissingDelegateErrorException) // Assume if conversion fails, this image is already formatted
-        {
-            convertedImage = imageBytes;
+            imageInfo.ImageData.Span[i] = index;
         }
 
-        return new ImageInfo
+        return imageInfo;
+    }
+
+    private static MagickImage LoadImage(byte[] imageBytes)
+    {
+        try
         {
-            ImageData = convertedImage,
-        };
+            return new MagickImage(imageBytes);
+        }
+        catch (MagickMissingDelegateErrorException) // TGA images cannot be detected automatically
+        {
+            return new MagickImage(imageBytes, MagickFormat.Tga);
+        }
     }
 
     public ImageInfo ConvertPng(byte[] imageBytes)

@@ -87,6 +87,13 @@ The game also accepts `0x7001` as a direct response to `0x78AB`, which is what t
 The save ID is the same one that is sent when registering the character (`0x742B`). If a new character is created in the same slot
 before logging in, the stored ID is lost and the server is never notified.
 
+## News Articles
+- An article is unread if `updatedAt` is newer than the date stored in the player's save. Opening an article stores its `updatedAt` + 1
+- Only the newest date is saved, so using the actual date would mark every older article as read. Instead, the server tracks which
+articles were read, and sends 0 for those or a date that is always newer for the rest
+- The same date is compared with the timestamp in `0x786E` to determine if there is any news
+- Images should be sent as a single chunk, since the game only allocates enough memory for one
+
 ## Entering a Room
 1. The game sends `0x7006` with the room ID and [room type](opcodes.md#room-types)
 2. The server responds with `0x7007` and the number of members
@@ -121,7 +128,6 @@ Responses from this server that do not match what the game reads:
 | 0x772D | Ends with 3 `u32` values | Not sent |
 | 0x7801, 0x780A, 0x7810, 0x7813 | `u32` | Sends 2 bytes |
 | 0x7839 | `u16` before the guild status | Not sent |
-| 0x7853 | Ends with a `u64` and `u16` | Sends a `u32` |
 | 0x7859 | Only reads the first entry, which must be the requested server | Sends every area server |
 | 0x785A | Sent when the server is not found | Sends an empty `0x7859` |
 | 0x786B, 0x786E, 0x78A0 | `u64` timestamp | Sends 2 bytes |

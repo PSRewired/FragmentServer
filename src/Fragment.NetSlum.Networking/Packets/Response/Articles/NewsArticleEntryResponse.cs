@@ -1,5 +1,6 @@
 using System;
-using System.Buffers.Binary;
+using Fragment.NetSlum.Core.Buffers;
+using Fragment.NetSlum.Core.Constants;
 using Fragment.NetSlum.Core.Extensions;
 using Fragment.NetSlum.Networking.Objects;
 using Fragment.NetSlum.Networking.Constants;
@@ -8,11 +9,20 @@ namespace Fragment.NetSlum.Networking.Packets.Response.Articles;
 
 public class NewsArticleEntryResponse : BaseResponse
 {
+    private const int TitleLength = 0x22;
+    private const int ContentLength = 0x25a;
+
+    /// <summary>
+    /// Keeps the date of unread articles above any value that previous versions of the server caused the game to save
+    /// </summary>
+    private const ulong UnreadDateOffset = 1UL << 33;
+
     public ushort articleId { get; set; }
     public string Title { get; set; } = "";
     public string Content { get; set; } = "";
     public DateTime DateCreated { get; set; } = DateTime.MinValue;
     public bool Read { get; set; }
+    public NewsArticleLayout Layout { get; set; } = NewsArticleLayout.ImageRight;
 
     public NewsArticleEntryResponse SetArticleId(ushort id)
     {
@@ -49,33 +59,34 @@ public class NewsArticleEntryResponse : BaseResponse
         return this;
     }
 
+    public NewsArticleEntryResponse SetLayout(NewsArticleLayout layout)
+    {
+        Layout = layout;
+
+        return this;
+    }
+
     public override FragmentMessage Build()
     {
-        var titleBytes = Title.PadRight(0x22, char.MinValue).ToShiftJis();
-        var contentBytes = Content.PadRight(0x25a, char.MinValue).ToShiftJis();
+        var titleBytes = Title.ToShiftJis();
+        var contentBytes = Content.ToShiftJis();
 
-        var buffer = new Memory<byte>(new byte[titleBytes.Length + contentBytes.Length + sizeof(ushort) + sizeof(ulong) + sizeof(uint)]);
-        var bufferSpan = buffer.Span;
-
-        BinaryPrimitives.WriteUInt16BigEndian(bufferSpan, articleId);
-
-        var pos = 2;
-        titleBytes.CopyTo(bufferSpan[pos..(titleBytes.Length + pos)]);
-
-        pos += titleBytes.Length;
-        contentBytes.CopyTo(bufferSpan[pos..(contentBytes.Length + pos)]);
-
-        pos += contentBytes.Length;
-        BinaryPrimitives.WriteUInt64BigEndian(bufferSpan[pos..(pos + sizeof(ulong))], DateCreated.ToEpoch());
-
-        pos += sizeof(ulong);
-        BinaryPrimitives.WriteUInt32BigEndian(bufferSpan[pos..(pos + sizeof(uint))], (uint)(Read ? 1 : 0));
+        var writer = new MemoryWriter(sizeof(ushort) * 2 + TitleLength + ContentLength + sizeof(ulong) * 2);
+        writer.Write(articleId);
+        writer.Write(titleBytes[..Math.Min(titleBytes.Length, TitleLength - 1)]);
+        writer.SetPosition(sizeof(ushort) + TitleLength);
+        writer.Write(contentBytes[..Math.Min(contentBytes.Length, ContentLength - 1)]);
+        writer.SetPosition(sizeof(ushort) + TitleLength + ContentLength);
+        writer.Write(DateCreated.ToEpoch());
+        // The game marks an article as unread when this is newer than the date of the last article that was viewed
+        writer.Write(Read ? 0UL : UnreadDateOffset + DateTime.UtcNow.ToEpoch());
+        writer.Write((ushort)Layout);
 
         return new FragmentMessage
         {
             MessageType = MessageType.Data,
             DataPacketType = OpCodes.DataNewsEntryArticle,
-            Data = buffer,
+            Data = writer.Buffer,
         };
     }
 }

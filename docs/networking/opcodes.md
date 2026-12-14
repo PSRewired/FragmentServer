@@ -268,10 +268,10 @@ implemented by this server. OpCodes that are only used by the Area Server are no
 | 0x7850 | Server | Menu failed |  |
 | 0x7851 | Server | Category entry | `u16 id, cstr name` |
 | 0x7852 | Server | Article count | `u16 count` |
-| 0x7853 | Server | Article entry | `u16 id, char title[34], char content[602], u64 timestamp, u64 timestamp, u16` |
+| 0x7853 | Server | Article entry | `u16 id, char title[34], char content[602], u64 createdAt, u64 updatedAt, u16 layout` |
 | 0x7854 | Game | Article image | `u16 id` |
-| 0x7855 | Server | Image size | `u32 imageSize, u16 chunkSize` |
-| 0x7856 | Server | Image data | `u16 chunk, u32 length, u8 data[]` |
+| 0x7855 | Server | Image size | `u32 imageSize, u16 chunkCount` |
+| 0x7856 | Server | [Image data](encoding.md#image-encoding) | `u16 chunk, u32 length, u8 data[]` |
 | 0x7857 | Server | Image failed |  |
 
 ## Rankings
@@ -311,6 +311,14 @@ implemented by this server. OpCodes that are only used by the Area Server are no
 | 0x7409 | Chat room |
 | 0x740C | Chat room with password |
 | 0x7418 | Guild room |
+
+### News Article Layouts
+| Value | Description |
+|-------|-------------|
+| 0 | Image to the right of the text |
+| 1 | Image to the left of the text |
+| 2 | Image above the text |
+| 3 | Image below the text |
 
 ### Kick Durations
 | Value | Description |

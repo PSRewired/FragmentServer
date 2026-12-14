@@ -8,12 +8,12 @@ namespace Fragment.NetSlum.Networking.Packets.Response.Articles;
 public class NewsPostImageSizeResponse : BaseResponse
 {
     private readonly uint _imageSize;
-    private readonly ushort _chunkSize;
+    private readonly ushort _chunkCount;
 
-    public NewsPostImageSizeResponse(uint imageSize, ushort chunkSize)
+    public NewsPostImageSizeResponse(uint imageSize, ushort chunkCount)
     {
         _imageSize = imageSize;
-        _chunkSize = chunkSize;
+        _chunkCount = chunkCount;
     }
 
     public override FragmentMessage Build()
@@ -22,7 +22,7 @@ public class NewsPostImageSizeResponse : BaseResponse
         var bufferSpan = buffer.Span;
 
         BinaryPrimitives.WriteUInt32BigEndian(bufferSpan, _imageSize);
-        BinaryPrimitives.WriteUInt16BigEndian(bufferSpan[4..], _chunkSize);
+        BinaryPrimitives.WriteUInt16BigEndian(bufferSpan[4..], _chunkCount);
 
         return new FragmentMessage
         {

@@ -11,8 +11,16 @@ for its encoding and expect all strings to be null-terminated.
 - Some packets (mail, BBS, news) use fixed-length strings instead. These should be padded with null bytes to their full length.
 
 ## Image Encoding
-Images in Fragment are encoded in [TGA/TARGA](http://www.paulbourke.net/dataformats/tga/) format using 32-bit color depth, RGB colorspace, and Top-Left orientation.
+Images in Fragment are encoded as an uncompressed, color-mapped (type 1) [TGA/TARGA](http://www.paulbourke.net/dataformats/tga/) with Top-Left orientation.
+The 18 byte TGA header is not sent:
+
+`[Palette (256 * 3 bytes)][Pixels (Width * Height bytes)]`
+
+- **Palette**: Always 256 colors. Each color is stored as blue, green, red
+- **Pixels**: One palette index per pixel, starting with the top row
+
+The game does not check the size of the image, so unused palette entries must still be sent.
 
 ### Known Image Usage
-- News posts require an image size of 128x128px
+- News posts require an image size of 128x128px (17,152 bytes). The game always displays an image, so a blank one should be sent for posts without any
 
